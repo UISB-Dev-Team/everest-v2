@@ -12,13 +12,14 @@ import { billPaymentInvoiceTemplate } from "@/emails/dormers/billPaymentInvoice"
 import { getBillingPeriodLabel } from "@/lib/utils/billing-periods";
 import { paymentConfirmationEmailTemplate } from "@/emails/payment/paymentConfirmation";
 
-interface PaymentInput {
+export interface RecordPaymentInput {
   bill_id: string;
   dormer_id: string;
-  dormitory_id: string;
-  academic_period_id: string;
-  amount: number;
+  billing_month: string;
+  amount?: number;
+  amount_paid?: number;
   payment_method: string;
+  payment_date?: string;
   notes?: string | null;
 }
 
@@ -28,7 +29,7 @@ export function usePaymentActions() {
   const { dormitoryId } = useDormitory();
   const { user } = useAuth();
 
-  const handleRecordPayment = async (input: any) => {
+  const handleRecordPayment = async (input: RecordPaymentInput) => {
     const toastId = toast.loading("Recording payment...");
     setIsSubmitting(true);
     try {
@@ -37,7 +38,7 @@ export function usePaymentActions() {
         toast.error("Dormer not found.", { id: toastId });
         return;
       }
-      const { newStatus, newRemaining } = await paymentsData.recordPayment(
+      const { amount, newStatus, newRemaining } = await paymentsData.recordPayment(
         input,
         selectedPeriod?.id ?? "",
         dormitoryId ?? "",
@@ -51,7 +52,7 @@ export function usePaymentActions() {
           dormer?.first_name! + " " + dormer?.last_name!,
           getBillingPeriodLabel(input.billing_month),
           newRemaining,
-          input.amount,
+          amount,
           newStatus,
         )
       });
